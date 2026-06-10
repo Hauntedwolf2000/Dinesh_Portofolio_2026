@@ -1,0 +1,27 @@
+{
+  "events": [
+    {
+      "id": "71b03cc5-f1d5-47ed-843b-55a8dbf508da",
+      "type": "page_view",
+      "metadata": {
+        "path": "/"
+      },
+      "timestamp": "2026-06-10T15:41:00.599Z",
+      "ip": "::1",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36 Edg/149.0.0.0"
+    },
+    {
+      "id": "729f81ef-b6b9-40c1-afc1-864670c6771c",
+      "type": "page_view",
+      "metadata": {
+        "path": "/"
+      },
+      "timestamp": "2026-06-10T15:41:00.601Z",
+      "ip": "::1",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36 Edg/149.0.0.0"
+    }
+  ],
+  "uniqueIPs": [
+    "::1"
+  ]
+}
