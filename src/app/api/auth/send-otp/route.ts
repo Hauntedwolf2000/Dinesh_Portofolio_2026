@@ -1,70 +1,63 @@
 import { NextRequest, NextResponse } from "next/server";
-import { generateOTP, createOTPToken, isAdminEmail } from "@/lib/auth";
+import { generateOTP, createOTPToken, isAdminEmail, otpExpiryMinutes, cookieOptions } from "@/lib/auth";
 import { sendOTPEmail } from "@/lib/mailer";
-import { rateLimit } from "@/lib/rateLimit";
+import { getClientIp, limit } from "@/lib/security";
+
+const GENERIC = { message: "If that email is registered, a code was sent." };
 
 export async function POST(req: NextRequest) {
-  const ip =
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  const { allowed, resetIn } = rateLimit(`otp:${ip}`, 5, 15 * 60 * 1000);
-
-  if (!allowed) {
-    return NextResponse.json(
-      {
-        error: `Too many requests. Try again in ${Math.ceil(resetIn / 60000)} minutes.`,
-      },
-      {
-        status: 429,
-        headers: { "Retry-After": String(Math.ceil(resetIn / 1000)) },
-      }
-    );
+  const ip = getClientIp(req);
+  if (!(await limit("AUTH_LIMITER", `otp:${ip}`, { max: 5, windowMs: 15 * 60 * 1000 }))) {
+    return NextResponse.json({ error: "Too many requests. Please wait a few minutes." }, { status: 429 });
   }
 
   try {
     const body = await req.json().catch(() => ({}));
-    const { email } = body;
+    const email = typeof body?.email === "string" ? body.email.trim() : "";
+    if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return NextResponse.json({ error: "Valid email is required" }, { status: 400 });
+    }
 
-    if (!email || typeof email !== "string" || email.length > 254) {
+    // Misconfiguration used to fail silently ("OTP sent" with no email). Say so instead.
+    if (!process.env.ADMIN_EMAIL) {
+      console.error("[send-otp] ADMIN_EMAIL is not set");
       return NextResponse.json(
-        { error: "Valid email is required" },
-        { status: 400 }
+        { error: "Admin login is not configured: ADMIN_EMAIL is not set on the server." },
+        { status: 500 }
       );
     }
 
-    if (!isAdminEmail(email)) {
-      return NextResponse.json({
-        message: "If that email is registered, an OTP was sent.",
-      });
+    // Same answer for unknown emails, so the admin address can't be discovered
+    if (!isAdminEmail(email)) return NextResponse.json(GENERIC);
+
+    // Also limit per admin address, so rotating IPs can't flood your inbox
+    if (!(await limit("AUTH_LIMITER", "otp:admin", { max: 10, windowMs: 15 * 60 * 1000 }))) {
+      return NextResponse.json({ error: "Too many requests. Please wait a few minutes." }, { status: 429 });
     }
 
     const otp = generateOTP();
-
-    // Create a signed JWT containing the OTP — stored in a cookie (stateless)
     const otpToken = await createOTPToken(email, otp);
 
-    await sendOTPEmail(email, otp);
-    console.log("[send-otp] email sent successfully to", email);
+    if (!process.env.RESEND_API_KEY && process.env.NODE_ENV !== "production") {
+      // Local development without an email key: print the code to the terminal
+      console.log(`\n[send-otp] DEV MODE, no RESEND_API_KEY. Your login code is: ${otp}\n`);
+    } else {
+      await sendOTPEmail(email, otp);
+    }
 
-    const minutes = parseInt(process.env.OTP_EXPIRY_MINUTES || "10");
-    const res = NextResponse.json({
-      message: "If that email is registered, an OTP was sent.",
-    });
-
-    // Store OTP in a secure httpOnly cookie — no database needed
-    res.cookies.set("otp_pending", otpToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "strict",
-      maxAge: minutes * 60,
-      path: "/",
-    });
-
+    const res = NextResponse.json(GENERIC);
+    res.cookies.set("otp_pending", otpToken, cookieOptions(otpExpiryMinutes() * 60));
     return res;
   } catch (err) {
-    console.error(
-      "[send-otp] FAILED:",
-      err instanceof Error ? err.message : String(err)
-    );
-    return NextResponse.json({ error: "Failed to send OTP." }, { status: 500 });
+    const msg = err instanceof Error ? err.message : "";
+    console.error("[send-otp] failed:", msg);
+    const hint = msg.includes("RESEND_API_KEY")
+      ? "Email is not configured: RESEND_API_KEY is not set on the server."
+      : msg.includes("JWT_SECRET")
+        ? "Admin login is not configured: JWT_SECRET is not set on the server."
+        : msg.includes("Resend API error")
+          ? "The email service rejected the message. With the default onboarding@resend.dev sender, ADMIN_EMAIL must be the email you signed up to Resend with; otherwise set RESEND_FROM to an address on a domain verified in Resend."
+          : "Failed to send the code.";
+    return NextResponse.json({ error: hint }, { status: 500 });
   }
 }

@@ -784,14 +784,21 @@ export function TestimonialsManager({
         },
         {
           key: "avatar",
-          label:
-            'Profile Photo URL  — right-click their LinkedIn photo → "Copy image address" → paste here',
+          label: "Profile Photo  (upload below; LinkedIn photo links stop working after a few weeks)",
           type: "text",
-          placeholder: "https://media.licdn.com/dms/image/…",
+          placeholder: "Filled in automatically when you upload a photo",
         },
       ]}
       extraFields={(form, setField) => (
         <div className="sm:col-span-2 space-y-3">
+          {/* LinkedIn image links are signed and expire, then show as broken */}
+          {/licdn.com|linkedin.com/i.test((form.avatar as string) || "") && (
+            <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-400/30 text-xs text-amber-400 leading-relaxed">
+              ⚠️ This is a LinkedIn image link. LinkedIn links expire after a few weeks and the photo
+              will then disappear from your site. Save the picture to your device and upload it below instead.
+            </div>
+          )}
+
           {/* Live photo preview */}
           {(form.avatar as string) ? (
             <div className="flex items-center gap-3 p-3 rounded-xl bg-violet-500/5 border border-violet-400/20">
@@ -811,16 +818,11 @@ export function TestimonialsManager({
           ) : (
             <div className="p-3 rounded-xl bg-blue-500/5 border border-blue-400/20 text-xs text-gray-400 leading-relaxed">
               <span className="text-blue-400 font-semibold block mb-1">
-                💡 How to get the LinkedIn photo URL:
+                💡 Adding a photo:
               </span>
-              1. Open their LinkedIn profile in a browser
+              1. Save their profile picture to your device (on LinkedIn: right-click → Save image as)
               <br />
-              2. Right-click their profile picture →{" "}
-              <strong className="text-gray-300">Copy image address</strong>
-              <br />
-              3. Paste the URL into the{" "}
-              <strong className="text-gray-300">Profile Photo URL</strong> field
-              above
+              2. Upload it with the button below. Uploaded photos are stored with your site and never expire.
             </div>
           )}
 

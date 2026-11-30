@@ -1,3 +1,24 @@
+/**
+ * Sender address. Resend's shared test sender (onboarding@resend.dev) only
+ * delivers to the email address that owns the Resend account. To send to any
+ * address, verify your domain in Resend and set RESEND_FROM, for example
+ * "Portfolio <otp@yourdomain.com>".
+ */
+function fromAddress(name: string) {
+  const custom = (process.env.RESEND_FROM || "").trim();
+  if (custom) return custom.includes("<") ? custom : `${name} <${custom}>`;
+  return `${name} <onboarding@resend.dev>`;
+}
+
+async function sendViaResend(apiKey: string, payload: Record<string, unknown>) {
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error(`Resend API error (${res.status}): ${await res.text()}`);
+}
+
 export async function sendOTPEmail(to: string, otp: string) {
   const apiKey = process.env.RESEND_API_KEY;
   const expiry = process.env.OTP_EXPIRY_MINUTES || "10";
@@ -6,14 +27,8 @@ export async function sendOTPEmail(to: string, otp: string) {
   if (!apiKey)
     throw new Error("RESEND_API_KEY is not set in environment variables");
 
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      from: `${name} <onboarding@resend.dev>`,
+  await sendViaResend(apiKey, {
+      from: fromAddress(name),
       to: [to],
       subject: "🔐 Your Admin Login OTP",
       html: `
@@ -31,13 +46,7 @@ export async function sendOTPEmail(to: string, otp: string) {
           </div>
         </div>
       `,
-    }),
   });
-
-  if (!res.ok) {
-    const err = await res.text();
-    throw new Error(`Resend API error: ${err}`);
-  }
 }
 
 export async function sendContactEmail(opts: {
@@ -69,14 +78,8 @@ export async function sendContactEmail(opts: {
   const safeMessage = esc(opts.message.trim());
 
   // Email to you
-  await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      from: `${fromName} <onboarding@resend.dev>`,
+  await sendViaResend(apiKey, {
+      from: fromAddress(fromName),
       to: [ownerEmail],
       reply_to: opts.email,
       subject: `📩 New message from ${safeName}${safeSubject ? ` — ${safeSubject}` : ""}`,
@@ -112,18 +115,11 @@ export async function sendContactEmail(opts: {
           </div>
         </div>
       `,
-    }),
   });
 
-  // Auto-reply to visitor
-  await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      from: `${ownerName} <onboarding@resend.dev>`,
+  // Auto-reply to visitor (best effort: in Resend test mode this can only reach you)
+  await sendViaResend(apiKey, {
+      from: fromAddress(ownerName),
       to: [opts.email],
       subject: `Thanks for reaching out, ${safeName}! 👋`,
       html: `
@@ -142,6 +138,5 @@ export async function sendContactEmail(opts: {
           </div>
         </div>
       `,
-    }),
-  });
+  }).catch((e) => console.warn("[contact] auto-reply not sent:", e instanceof Error ? e.message : e));
 }

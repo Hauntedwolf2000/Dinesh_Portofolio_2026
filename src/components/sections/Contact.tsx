@@ -31,6 +31,7 @@ export default function Contact({ whatsapp }: Props) {
     email: "",
     subject: "",
     message: "",
+    website: "", // honeypot, hidden from people
   });
   const [loading, setLoading] = useState(false);
 
@@ -63,7 +64,7 @@ export default function Contact({ whatsapp }: Props) {
       });
       if (!res.ok) throw new Error();
       toast.success("Message sent! I'll get back to you soon 🚀");
-      setForm({ name: "", email: "", subject: "", message: "" });
+      setForm({ name: "", email: "", subject: "", message: "", website: "" });
     } catch {
       toast.error(
         "Failed to send message. Please try again or reach out directly.",
@@ -194,8 +195,19 @@ export default function Contact({ whatsapp }: Props) {
             initial={{ scaleX: 0, scaleY: 0.01, opacity: 0 }}
             animate={inView ? { scaleX: [0, 1, 1], scaleY: [0.01, 0.01, 1], opacity: 1 } : { scaleX: 0, scaleY: 0.01, opacity: 0 }}
             transition={{ duration: 1.2, times: [0, 0.45, 1], ease: [0.76, 0, 0.24, 1], delay: 0.2 }}
-            className={`lg:col-span-3 card space-y-4 field-stagger ${inView ? "is-in" : ""}`}
+            className={`relative lg:col-span-3 card space-y-4 field-stagger ${inView ? "is-in" : ""}`}
           >
+            {/* Honeypot: invisible to people, bots fill it in and get ignored */}
+            <input
+              type="text"
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              value={form.website}
+              onChange={(e) => setForm((f) => ({ ...f, website: e.target.value }))}
+              className="absolute -left-[9999px] h-0 w-0 opacity-0"
+            />
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
                 <label className="text-xs font-medium text-[var(--fg-muted)] mb-1.5 block">

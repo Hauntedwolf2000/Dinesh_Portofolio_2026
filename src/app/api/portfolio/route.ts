@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { verifyToken } from "@/lib/auth";
+import { requireAdmin, safeUrl } from "@/lib/security";
 import { getPortfolioData, savePortfolioData } from "@/lib/dataStore";
-import { v4 as uuidv4 } from "uuid";
 
 // ── Strict section allowlist — no dynamic keys accepted ─────
 const ALLOWED_SECTIONS = new Set([
@@ -26,11 +25,12 @@ type Section =
   | "resume";
 
 // ── Auth helper ──────────────────────────────────────────────
-async function authenticate(req: NextRequest) {
-  const token = req.cookies.get("admin_token")?.value;
-  if (!token) return null;
-  return verifyToken(token);
-}
+// Checks role, token type and admin email (see lib/auth.ts)
+const authenticate = requireAdmin;
+
+// Fields rendered as links or media sources: only http(s) or "/..." allowed,
+// so a javascript: link can never be stored and shown to visitors
+const URL_KEY = /(url|image|avatar|logo|link|photo|video|pdf)$/i;
 
 // ── Sanitize a value: trim strings, cap lengths, block objects ─
 function sanitizeValue(val: unknown, maxLen = 5000): unknown {
@@ -50,7 +50,7 @@ function sanitizeItem(raw: Record<string, unknown>): Record<string, unknown> {
     if (k === "__proto__" || k === "constructor" || k === "prototype") continue;
     // Only allow safe key names
     if (!/^[a-zA-Z0-9_-]{1,64}$/.test(k)) continue;
-    out[k] = sanitizeValue(v);
+    out[k] = URL_KEY.test(k) && typeof v === "string" ? safeUrl(v) : sanitizeValue(v);
   }
   return out;
 }
@@ -147,7 +147,7 @@ export async function POST(req: NextRequest) {
 
     const newItem = {
       ...safeItem,
-      id: typeof safeItem.id === "string" ? safeItem.id : uuidv4(),
+      id: typeof safeItem.id === "string" ? safeItem.id : crypto.randomUUID(),
     };
     arr.push(newItem);
     await savePortfolioData(data);

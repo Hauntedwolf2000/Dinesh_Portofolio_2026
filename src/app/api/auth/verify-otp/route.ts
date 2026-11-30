@@ -1,91 +1,42 @@
 import { NextRequest, NextResponse } from "next/server";
-import { verifyOTPToken, isAdminEmail, signToken } from "@/lib/auth";
-import { rateLimit } from "@/lib/rateLimit";
+import { verifyOTPToken, isAdminEmail, signToken, cookieOptions, SESSION_SECONDS } from "@/lib/auth";
+import { getClientIp, limit } from "@/lib/security";
+
+const INVALID = { error: "Invalid or expired code" };
 
 export async function POST(req: NextRequest) {
-  // Rate limit: 10 attempts per IP per 15 minutes — blocks brute force
-  const ip =
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  const { allowed, resetIn } = rateLimit(`verify:${ip}`, 10, 15 * 60 * 1000);
-
-  if (!allowed) {
-    return NextResponse.json(
-      {
-        error: `Too many attempts. Try again in ${Math.ceil(resetIn / 60000)} minutes.`,
-      },
-      {
-        status: 429,
-        headers: { "Retry-After": String(Math.ceil(resetIn / 1000)) },
-      }
-    );
+  const ip = getClientIp(req);
+  // Per IP, and a global cap so guesses spread across many IPs are still bounded
+  const okIp = await limit("AUTH_LIMITER", `verify:${ip}`, { max: 10, windowMs: 15 * 60 * 1000 });
+  const okAll = await limit("AUTH_LIMITER", "verify:all", { max: 30, windowMs: 15 * 60 * 1000 });
+  if (!okIp || !okAll) {
+    return NextResponse.json({ error: "Too many attempts. Please wait a few minutes." }, { status: 429 });
   }
 
   try {
     const body = await req.json().catch(() => ({}));
-    const { email, otp } = body;
+    const email = typeof body?.email === "string" ? body.email : "";
+    const otp = typeof body?.otp === "string" ? body.otp.trim() : "";
 
-    if (
-      !email ||
-      !otp ||
-      typeof email !== "string" ||
-      typeof otp !== "string"
-    ) {
-      return NextResponse.json(
-        { error: "Email and OTP are required" },
-        { status: 400 }
-      );
+    if (!email || !/^\d{6}$/.test(otp) || !isAdminEmail(email)) {
+      return NextResponse.json(INVALID, { status: 401 });
     }
 
-    // OTP must be exactly 6 digits
-    if (!/^\d{6}$/.test(otp.trim())) {
-      return NextResponse.json(
-        { error: "Invalid credentials" },
-        { status: 401 }
-      );
-    }
-
-    if (!isAdminEmail(email)) {
-      return NextResponse.json(
-        { error: "Invalid credentials" },
-        { status: 401 }
-      );
-    }
-
-    // Read the OTP from the stateless cookie (no database needed)
     const otpCookie = req.cookies.get("otp_pending")?.value;
     if (!otpCookie) {
-      return NextResponse.json(
-        { error: "OTP expired or not requested. Please request a new OTP." },
-        { status: 401 }
-      );
+      return NextResponse.json({ error: "Code expired or not requested. Please request a new one." }, { status: 401 });
     }
 
-    const valid = await verifyOTPToken(otpCookie, email, otp);
-    if (!valid) {
-      return NextResponse.json(
-        { error: "Invalid or expired OTP" },
-        { status: 401 }
-      );
+    if (!(await verifyOTPToken(otpCookie, email, otp))) {
+      return NextResponse.json(INVALID, { status: 401 });
     }
-
-    const token = await signToken(email);
 
     const res = NextResponse.json({ message: "Logged in successfully" });
-
-    // Set the admin session token
-    res.cookies.set("admin_token", token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "strict",
-      maxAge: 60 * 60 * 8, // 8 hours
-      path: "/",
-    });
-
-    // Clear the one-time OTP cookie
-    res.cookies.delete("otp_pending");
-
+    res.cookies.set("admin_token", await signToken(email), cookieOptions(SESSION_SECONDS));
+    res.cookies.delete("otp_pending"); // one use only
     return res;
-  } catch {
+  } catch (err) {
+    console.error("[verify-otp] failed:", err instanceof Error ? err.message : err);
     return NextResponse.json({ error: "Server error" }, { status: 500 });
   }
 }

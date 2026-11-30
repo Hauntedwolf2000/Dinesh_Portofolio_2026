@@ -1,24 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
-import { rateLimit } from "@/lib/rateLimit";
+import { getClientIp, limit } from "@/lib/security";
 import { sendContactEmail } from "@/lib/mailer";
 
 export async function POST(req: NextRequest) {
-  const ip =
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  const { allowed, resetIn } = rateLimit(`contact:${ip}`, 3, 60 * 60 * 1000);
-
-  if (!allowed) {
-    return NextResponse.json(
-      {
-        error: `Too many messages. Try again in ${Math.ceil(resetIn / 60000)} minutes.`,
-      },
-      { status: 429 },
-    );
+  const ip = getClientIp(req);
+  const okIp = await limit("PUBLIC_LIMITER", `contact:${ip}`, { max: 3, windowMs: 60 * 60 * 1000 });
+  const okAll = await limit("PUBLIC_LIMITER", "contact:all", { max: 20, windowMs: 60 * 60 * 1000 });
+  if (!okIp || !okAll) {
+    return NextResponse.json({ error: "Too many messages. Please try again later." }, { status: 429 });
   }
 
   try {
     const body = await req.json().catch(() => ({}));
-    const { name, email, subject, message } = body;
+    const { name, email, subject, message, website } = body;
+
+    // Honeypot: a hidden field real visitors never fill in. Pretend success for bots.
+    if (website) return NextResponse.json({ ok: true });
 
     if (!name || !email || !message) {
       return NextResponse.json(
@@ -46,8 +43,14 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    await sendContactEmail({ name, email, subject, message });
-    console.log("[contact] email sent from", email);
+    // Strip line breaks from single-line fields so they can't shape email headers
+    const oneLine = (s: string) => s.replace(/[\r\n]+/g, " ").trim();
+    await sendContactEmail({
+      name: oneLine(name),
+      email: oneLine(email),
+      subject: subject ? oneLine(subject) : undefined,
+      message: message.trim(),
+    });
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error(

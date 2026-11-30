@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { recordEvent } from "@/lib/dataStore";
-import { rateLimit } from "@/lib/rateLimit";
-import { v4 as uuidv4 } from "uuid";
+import { getClientIp, hashIp, limit } from "@/lib/security";
 
 const ALLOWED_TYPES = new Set([
   "page_view",
@@ -11,12 +10,16 @@ const ALLOWED_TYPES = new Set([
 ]);
 
 export async function POST(req: NextRequest) {
-  const ip =
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const realIp = getClientIp(req);
 
-  // Rate limit: 60 tracking events per IP per minute (prevents pollution)
-  const { allowed } = rateLimit(`track:${ip}`, 60, 60 * 1000);
-  if (!allowed) return NextResponse.json({ ok: false }, { status: 429 });
+  // Each event is a commit to the GitHub data store, so keep this tight:
+  // 10 events per IP per minute, plus a site-wide ceiling
+  const okIp = await limit("PUBLIC_LIMITER", `track:${realIp}`, { max: 10, windowMs: 60 * 1000 });
+  const okAll = await limit("PUBLIC_LIMITER", "track:all", { max: 120, windowMs: 60 * 1000 });
+  if (!okIp || !okAll) return NextResponse.json({ ok: false }, { status: 429 });
+
+  // Visitor IPs are personal data and the repo is public: store only a salted hash
+  const ip = await hashIp(realIp);
 
   try {
     const body = await req.json().catch(() => ({}));
@@ -43,15 +46,13 @@ export async function POST(req: NextRequest) {
     // Fire and forget — don't block the response waiting for GitHub write
     recordEvent(
       {
-        id: uuidv4(),
+        id: crypto.randomUUID(),
         type: body.type,
         metadata: safeMetadata,
         timestamp: new Date().toISOString(),
         ip,
-        userAgent:
-          typeof body.userAgent === "string"
-            ? body.userAgent.slice(0, 300)
-            : req.headers.get("user-agent") || "",
+        // Taken from the request, not the body, so it can't be spoofed with junk
+        userAgent: (req.headers.get("user-agent") || "").slice(0, 300),
       },
       ip
     ).catch(() => {

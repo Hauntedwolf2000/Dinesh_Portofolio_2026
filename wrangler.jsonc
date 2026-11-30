@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "dinesh-portfolio",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    // Self-reference used by OpenNext; must match "name" above
+    { "binding": "WORKER_SELF_REFERENCE", "service": "dinesh-portfolio" }
+  ],
+  "observability": { "enabled": true },
+  // Rate limiting shared across requests in each Cloudflare location
+  // (https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/)
+  "ratelimits": [
+    { "name": "AUTH_LIMITER", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } },
+    { "name": "PUBLIC_LIMITER", "namespace_id": "1002", "simple": { "limit": 20, "period": 60 } }
+  ]
+  // Secrets (JWT_SECRET, ADMIN_EMAIL, RESEND_API_KEY, GITHUB_TOKEN, ...) are NOT
+  // kept here. Add them in the Cloudflare dashboard or with `npx wrangler secret put NAME`.
+}

@@ -10,6 +10,11 @@ export function rateLimit(
   windowMs: number,
 ): { allowed: boolean; remaining: number; resetIn: number } {
   const now = Date.now();
+  // Prune expired entries as we go. (A global setInterval is not allowed
+  // on Cloudflare Workers, so cleanup happens on each call instead.)
+  if (store.size > 500) {
+    for (const [k, v] of Array.from(store.entries())) if (now > v.resetAt) store.delete(k);
+  }
   const entry = store.get(key);
 
   if (!entry || now > entry.resetAt) {
@@ -29,13 +34,4 @@ export function rateLimit(
   };
 }
 
-// Cleanup old entries every 10 minutes to prevent memory leaks
-setInterval(
-  () => {
-    const now = Date.now();
-    for (const [key, val] of Array.from(store.entries())) {
-      if (now > val.resetAt) store.delete(key);
-    }
-  },
-  10 * 60 * 1000,
-);
+

@@ -1,5 +1,7 @@
 import { PortfolioData, AnalyticsEvent } from "@/types";
 import { readGitHubFile, writeGitHubFile } from "./github";
+// Copy of the data bundled at build time, used if GitHub can't be reached
+import bundledPortfolio from "../../data/portfolio.json";
 
 const PORTFOLIO_PATH = "data/portfolio.json";
 const ANALYTICS_PATH = "data/analytics.json";
@@ -27,6 +29,23 @@ const defaultAnalytics: AnalyticsStore = { events: [], uniqueIPs: [] };
 export async function getPortfolioData(): Promise<PortfolioData> {
   const { data } = await readGitHubFile(PORTFOLIO_PATH, defaultPortfolio);
   return data;
+}
+
+/**
+ * For the public home page only: if GitHub can't be reached (missing token,
+ * outage, rate limit), show the copy bundled at build time instead of a 500.
+ * Admin reads/writes keep using getPortfolioData so they never save stale data.
+ */
+export async function getPublicPortfolioData(): Promise<PortfolioData> {
+  try {
+    return await getPortfolioData();
+  } catch (err) {
+    console.error(
+      "[dataStore] GitHub read failed, serving bundled data:",
+      err instanceof Error ? err.message : err
+    );
+    return bundledPortfolio as unknown as PortfolioData;
+  }
 }
 
 export async function savePortfolioData(data: PortfolioData): Promise<void> {

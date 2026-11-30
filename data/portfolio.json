@@ -9,6 +9,140 @@
   },
   "projects": [
     {
+      "id": "gh-ulipsu-digital-projects",
+      "title": "Ulipsu Digital Projects",
+      "category": "E-Learning",
+      "featured": true,
+      "createdAt": "2026-11",
+      "description": "A hub of 10 hands-on learning projects for young students, each with its own guide character, problem and way to solve it.",
+      "longDescription": "A single launch page for ten interactive digital projects built for primary-school learners. Each project has its own illustrated guide (Sunny the weather girl, Pip the hedgehog gardener, Rumi the parrot host and more), its own real-world problem and its own mechanic: reading thermometers, designing a garden where every shape fits, or negotiating a deal between friends. Projects are plain HTML5, CSS and JavaScript with voice-over audio, saved progress and LMS-ready packaging.",
+      "tech": [
+        "HTML5",
+        "CSS",
+        "JavaScript",
+        "Audio narration",
+        "LMS packaging"
+      ],
+      "liveUrl": "https://hauntedwolf2000.github.io/ulipsu-digital-projects/",
+      "githubUrl": "https://github.com/Hauntedwolf2000/ulipsu-digital-projects",
+      "image": "/resources/gh-ulipsu-digital-projects.png"
+    },
+    {
+      "id": "gh-puzzle-maker",
+      "title": "Puzzle Maker",
+      "category": "Games",
+      "featured": false,
+      "createdAt": "2026-11",
+      "description": "An interactive jigsaw website: the admin picks which images are playable and how many pieces each is cut into, and players drag the pieces back into place.",
+      "longDescription": "A browser jigsaw puzzle game with a built-in admin panel. Behind a PIN, the admin publishes template images, sets each puzzle anywhere from 4 to 225 pieces (or a custom rows x columns grid), turns hints like Peek and Guide on or off per puzzle, and uploads their own pictures, which stay in that browser. Players solve with drag and drop on mobile, tablet or desktop, and the site can be installed to a phone home screen as a full-screen app.",
+      "tech": [
+        "JavaScript",
+        "HTML5",
+        "CSS",
+        "Canvas",
+        "Local storage",
+        "PWA manifest"
+      ],
+      "liveUrl": "https://hauntedwolf2000.github.io/puzzle-maker/",
+      "githubUrl": "https://github.com/Hauntedwolf2000/puzzle-maker",
+      "image": "/resources/gh-puzzle-maker.png"
+    },
+    {
+      "id": "gh-shapes-around-us",
+      "title": "Shapes Around Us",
+      "category": "E-Learning",
+      "featured": false,
+      "createdAt": "2026-11",
+      "description": "A Grade 4 shape-skills interactive lesson where Tara the guide reads every instruction aloud through hands-on missions and master stations.",
+      "longDescription": "An interactive learning module for Grade 4, Chapter 1. It opens with a story hook in Shape Town, then moves through hands-on missions (2D vs 3D, block subtraction, splitting triangles, sequencing) and four master stations: a painted cube, a pyramid crate, a cake slicer and a tunnel box. Tara the guide narrates every step, badges track progress, and the whole lesson runs on a fixed 1920 x 1080 stage that scales to any screen.",
+      "tech": [
+        "HTML5",
+        "CSS",
+        "JavaScript",
+        "Voice-over",
+        "Instructional design"
+      ],
+      "liveUrl": "https://hauntedwolf2000.github.io/ct-g4-shapes-around-us/",
+      "githubUrl": "https://github.com/Hauntedwolf2000/ct-g4-shapes-around-us",
+      "image": "/resources/gh-ct-g4-shapes-around-us.png"
+    },
+    {
+      "id": "gh-weather-station",
+      "title": "Weather Station",
+      "category": "E-Learning",
+      "featured": false,
+      "createdAt": "2026-11",
+      "description": "A Year 2 science project in two versions: pick a situation and decide what to do using thermometer readings, sky types and seasons.",
+      "longDescription": "An HTML5 digital project for Year 2 learners about weather. Version 1 walks through reading thermometers, the sky, seasons and a weather chart with narrated instructions and a personal journal. Version 2 reworks it into a story mode with three missions led by Sunny, a girl in a yellow raincoat. Both versions save progress, ship their own fonts and audio, and sit behind one chooser page.",
+      "tech": [
+        "JavaScript",
+        "HTML5",
+        "CSS",
+        "Audio narration",
+        "WebP assets"
+      ],
+      "liveUrl": "https://hauntedwolf2000.github.io/l1lc01-weather-station-versions/",
+      "githubUrl": "https://github.com/Hauntedwolf2000/l1lc01-weather-station-versions",
+      "image": "/resources/gh-weather-station.png"
+    },
+    {
+      "id": "gh-storydice",
+      "title": "Story Dice Adventure",
+      "category": "E-Learning",
+      "featured": false,
+      "createdAt": "2026-11",
+      "description": "A creative-writing game where Zibbo the alien needs stories to fuel his rocket: roll dice for a character, setting and problem, then build the story.",
+      "longDescription": "A playful writing project for young learners. Children turn dice rolls into a character, a setting and a problem, shape them into a beginning, middle and end, write an ending that solves the problem, and pick a title, earning XP along the way. It is content-driven (one data file defines the activities and weights), exports the finished story as a PDF, and includes an LMS adapter so it can report results when hosted in a learning platform.",
+      "tech": [
+        "JavaScript",
+        "HTML5",
+        "CSS",
+        "PDF export",
+        "LMS adapter"
+      ],
+      "liveUrl": "https://hauntedwolf2000.github.io/StoryDice/",
+      "githubUrl": "https://github.com/Hauntedwolf2000/StoryDice",
+      "image": "/resources/gh-StoryDice.png"
+    },
+    {
+      "id": "gh-ai-quest",
+      "title": "AI Quest: AI From Zero",
+      "category": "Games",
+      "featured": true,
+      "createdAt": "2026-10",
+      "description": "A browser game that teaches AI from scratch through simulations, from tokens and LLMs to RAG and agents, with missions and boss fights.",
+      "longDescription": "A level-based browser game that explains AI to complete beginners. Twelve levels cover tokens, large language models, parameters, context windows, memory, prompting, local vs cloud models, subscriptions vs APIs, API keys, embeddings and RAG, and agents. Each level mixes hands-on lessons in lookalike tools (chat apps, an Ollama terminal, an API console) with missions, an incident desk and a boss fight, plus XP, collectible cards and saved progress. It ships as a single self-contained HTML file built by a small shell script.",
+      "tech": [
+        "HTML5",
+        "CSS",
+        "JavaScript",
+        "Shell build script",
+        "Game design"
+      ],
+      "liveUrl": "https://hauntedwolf2000.github.io/ai-quest/",
+      "githubUrl": "https://github.com/Hauntedwolf2000/ai-quest",
+      "image": "/resources/gh-ai-quest.png"
+    },
+    {
+      "id": "gh-storyline-quiz-parser",
+      "title": "Storyline Quiz Parser",
+      "category": "Tools",
+      "featured": false,
+      "createdAt": "2026-04",
+      "description": "A browser tool that extracts quiz questions, options and correct answers from published Articulate Storyline output and checks them against an answer key.",
+      "longDescription": "Upload the ZIP of a Storyline HTML5 publish and the tool reads its data.js and slide scripts to rebuild every quiz: multiple choice, true/false and drag-and-drop questions with their options, correct answers and scoring. An optional answer key can be pasted in to flag matches and mismatches for QA. Results show as a table or cards with search, filters and CSV export, and everything runs client-side, so course files never leave the browser.",
+      "tech": [
+        "JavaScript",
+        "HTML5",
+        "JSZip",
+        "CSV export",
+        "Articulate Storyline"
+      ],
+      "liveUrl": "https://hauntedwolf2000.github.io/storyline-quiz-parser/",
+      "githubUrl": "https://github.com/Hauntedwolf2000/storyline-quiz-parser",
+      "image": "/resources/gh-storyline-quiz-parser.png"
+    },
+    {
       "id": "proj-2",
       "title": "Railway Management system",
       "description": "Developed a full-stack Railway Management System using React, SQL, and Razorpay for seamless, end-to-end seat reservations.",
@@ -137,7 +271,7 @@
       "liveUrl": "",
       "githubUrl": "https://github.com/Hauntedwolf2000/Scorm_Package_Automation.git",
       "image": "https://raw.githubusercontent.com/Hauntedwolf2000/Scorm_Package_Automation/refs/heads/main/shortcut_Logo.ico",
-      "videoUrl": "/resources/project-video_1772651244554_Recording_2026-03-04_164338.mp4",
+      "videoUrl": "https://raw.githubusercontent.com/Hauntedwolf2000/Dinesh_Portofolio_2026/main/public/resources/project-video_1772651244554_Recording_2026-03-04_164338.mp4",
       "featured": false,
       "createdAt": "2025",
       "id": "3316e0da-70aa-4442-b216-af6996cc9f03"

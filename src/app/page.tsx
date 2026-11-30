@@ -1,4 +1,4 @@
-import { getPortfolioData } from '@/lib/dataStore'
+import { getPublicPortfolioData } from '@/lib/dataStore'
 import Navbar       from '@/components/layout/Navbar'
 import Footer       from '@/components/layout/Footer'
 import Hero         from '@/components/sections/Hero'
@@ -23,10 +23,12 @@ import { SpotlightText, ScrollFillText } from '@/components/fx/SectionFx'
 
 const bandText = 'font-display text-[11vw] sm:text-[7.5vw] leading-none tracking-[-0.04em]'
 
-export const revalidate = 60 // ISR: refresh every 60s
+// Rendered per request from the GitHub data store, so admin edits show up
+// immediately and the build does not need GitHub credentials.
+export const dynamic = "force-dynamic"
 
 export default async function HomePage() {
-  const data = await getPortfolioData()
+  const data = await getPublicPortfolioData()
 
   return (
     <>

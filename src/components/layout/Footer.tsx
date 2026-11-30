@@ -58,7 +58,6 @@ export default function Footer() {
         <div className="mt-8 flex flex-col items-center justify-between gap-3 text-xs opacity-60 sm:flex-row">
           <span>© {new Date().getFullYear()} {name}. All rights reserved.</span>
           <span>E-Learning Fullstack Developer</span>
-          <a href="/admin/login" className="underline-offset-4 hover:underline hover:opacity-100">Admin</a>
         </div>
       </div>
     </footer>
