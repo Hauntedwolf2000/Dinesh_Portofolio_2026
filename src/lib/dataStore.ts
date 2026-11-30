@@ -93,9 +93,10 @@ export async function recordEvent(
       sha,
       "analytics: record event"
     );
-  } catch {
-    // Silently ignore write conflicts — analytics is best-effort
-    // (two simultaneous requests may conflict on SHA; not critical)
+  } catch (err) {
+    // Best-effort: a simultaneous write can conflict on SHA. Log so real
+    // failures (e.g. a token without write access) are visible.
+    console.warn("[analytics] event not saved:", err instanceof Error ? err.message.slice(0, 200) : err);
   }
 }
 

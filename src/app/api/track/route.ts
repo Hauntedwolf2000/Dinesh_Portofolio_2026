@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { recordEvent } from "@/lib/dataStore";
 import { getClientIp, hashIp, limit } from "@/lib/security";
 
@@ -43,9 +43,9 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // Fire and forget — don't block the response waiting for GitHub write
-    recordEvent(
-      {
+    // Write after the response is sent. after() keeps the work alive on
+    // Cloudflare (a bare un-awaited promise is cancelled once the response returns).
+    const event = {
         id: crypto.randomUUID(),
         type: body.type,
         metadata: safeMetadata,
@@ -53,11 +53,8 @@ export async function POST(req: NextRequest) {
         ip,
         // Taken from the request, not the body, so it can't be spoofed with junk
         userAgent: (req.headers.get("user-agent") || "").slice(0, 300),
-      },
-      ip
-    ).catch(() => {
-      // Silently ignore — analytics is best-effort
-    });
+    };
+    after(() => recordEvent(event, ip));
 
     return NextResponse.json({ ok: true });
   } catch {

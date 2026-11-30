@@ -49,7 +49,11 @@ async function ghFetch(path: string, options?: RequestInit) {
     cache: "no-store",
     headers: {
       Authorization: `Bearer ${TOKEN}`,
-      Accept: "application/vnd.github.v3+json",
+      Accept: "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28",
+      // GitHub rejects requests without a User-Agent (403). Node adds one
+      // automatically; Cloudflare Workers do not.
+      "User-Agent": "dinesh-portfolio",
       "Content-Type": "application/json",
       ...((options?.headers as Record<string, string>) || {}),
     },
