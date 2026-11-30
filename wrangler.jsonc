@@ -6,6 +6,9 @@
   "workers_dev": false,
   "preview_urls": false,
   "compatibility_date": "2026-11-01",
+  // Bundler must not inject __name() helpers: next-themes serialises a function into
+  // an inline <script>, and the helper does not exist in the browser
+  "keep_names": false,
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": {
     "directory": ".open-next/assets",
@@ -20,7 +23,7 @@
   // GITHUB_TOKEN) are set with `npx wrangler secret put NAME`.
   "vars": {
     // Public address of the site; used for canonical links, sitemap and social cards
-    "SITE_URL": "",
+    "SITE_URL": "https://din0ksm2000.pages.dev",
     "GITHUB_REPO": "Hauntedwolf2000/Dinesh_Portofolio_2026",
     "GITHUB_BRANCH": "data",
     "OTP_EXPIRY_MINUTES": "5",

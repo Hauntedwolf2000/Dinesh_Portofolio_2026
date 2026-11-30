@@ -1,0 +1,7 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "din0ksm2000",
+  "pages_build_output_dir": "./public",
+  "compatibility_date": "2026-11-01",
+  "services": [{ "binding": "PORTFOLIO", "service": "dinesh-portfolio" }]
+}

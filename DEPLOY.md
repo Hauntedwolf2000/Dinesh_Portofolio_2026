@@ -1,5 +1,12 @@
 # Deploying to Cloudflare Workers
 
+**Live site:** https://din0ksm2000.pages.dev
+
+The portfolio runs as the `dinesh-portfolio` Worker, which has no public URL of its
+own (`workers_dev: false`). A one-file Cloudflare Pages project, `din0ksm2000`
+(in `cloudflare/pages-front/`), serves the free `din0ksm2000.pages.dev` address and
+forwards every request to the Worker through a service binding.
+
 The site runs on Cloudflare Workers through the OpenNext adapter (`@opennextjs/cloudflare`).
 Content edited in the admin panel is saved to this GitHub repo, so the site reads its data
 from GitHub at request time.
