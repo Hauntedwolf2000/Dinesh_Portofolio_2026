@@ -13,6 +13,14 @@
     { "binding": "WORKER_SELF_REFERENCE", "service": "dinesh-portfolio" }
   ],
   "observability": { "enabled": true },
+  // Non-secret settings. Secrets (ADMIN_EMAIL, JWT_SECRET, RESEND_API_KEY,
+  // GITHUB_TOKEN) are set with `npx wrangler secret put NAME`.
+  "vars": {
+    "GITHUB_REPO": "Hauntedwolf2000/Dinesh_Portofolio_2026",
+    "GITHUB_BRANCH": "data",
+    "OTP_EXPIRY_MINUTES": "5",
+    "SMTP_FROM_NAME": "Portfolio Admin"
+  },
   // Rate limiting shared across requests in each Cloudflare location
   // (https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/)
   "ratelimits": [
