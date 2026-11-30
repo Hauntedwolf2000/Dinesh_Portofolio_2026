@@ -1,4 +1,5 @@
 import { getPublicPortfolioData } from '@/lib/dataStore'
+import { site, siteUrl, pageTitle } from '@/lib/site'
 import Navbar       from '@/components/layout/Navbar'
 import Footer       from '@/components/layout/Footer'
 import Hero         from '@/components/sections/Hero'
@@ -29,9 +30,58 @@ export const dynamic = "force-dynamic"
 
 export default async function HomePage() {
   const data = await getPublicPortfolioData()
+  const url = siteUrl()
+
+  // Structured data: tells Google who this page is about, so it can show
+  // the site for searches on your name and link your profiles
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Person',
+        '@id': `${url}/#person`,
+        name: site.fullName,
+        alternateName: [site.name, 'Dinesh Kumar'],
+        jobTitle: site.jobTitle,
+        description: site.description,
+        url,
+        image: data.about.profileImage ? new URL(data.about.profileImage, url).toString() : undefined,
+        address: { '@type': 'PostalAddress', addressLocality: 'Bangalore', addressCountry: 'IN' },
+        sameAs: [site.github, site.linkedin].filter(Boolean),
+        knowsAbout: data.skills.slice(0, 20).map((s) => s.name),
+      },
+      {
+        '@type': 'WebSite',
+        '@id': `${url}/#website`,
+        url,
+        name: `${site.fullName} Portfolio`,
+        inLanguage: 'en',
+        publisher: { '@id': `${url}/#person` },
+      },
+      {
+        '@type': 'ProfilePage',
+        '@id': `${url}/#profile`,
+        url,
+        name: pageTitle,
+        mainEntity: { '@id': `${url}/#person` },
+        hasPart: data.projects.slice(0, 20).map((p) => ({
+          '@type': 'CreativeWork',
+          name: p.title,
+          description: p.description,
+          url: p.liveUrl || p.githubUrl || undefined,
+          author: { '@id': `${url}/#person` },
+        })),
+      },
+    ],
+  }
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        // JSON.stringify output with "<" escaped cannot break out of the script tag
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
+      />
       <SmoothScroll />
       <Preloader />
       <Cursor />

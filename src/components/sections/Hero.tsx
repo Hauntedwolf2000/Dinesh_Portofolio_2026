@@ -13,6 +13,7 @@ interface Props {
 }
 
 const name = process.env.NEXT_PUBLIC_OWNER_NAME || "Dinesh";
+const fullName = process.env.NEXT_PUBLIC_OWNER_FULL_NAME || "Dinesh Kumar S M";
 const github = process.env.NEXT_PUBLIC_GITHUB_URL || "#";
 const linkedin = process.env.NEXT_PUBLIC_LINKEDIN_URL || "#";
 
@@ -131,6 +132,8 @@ export default function Hero({ about }: Props) {
           className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-6 p-5 sm:p-8 lg:flex-row lg:items-end lg:justify-between lg:p-10"
         >
           <h1 className="font-display font-medium leading-[0.92] tracking-[-0.04em] text-white text-[13vw] sm:text-[10vw] lg:text-[7.6vw]">
+            {/* Name for search engines and screen readers; the visual heading stays as designed */}
+            <span className="sr-only">{fullName}, </span>
             <SplitReveal text="E-Learning" play={play} delay={0.1} className="block" />
             <SplitReveal text="Fullstack Developer" play={play} delay={0.22} className="block" />
           </h1>
