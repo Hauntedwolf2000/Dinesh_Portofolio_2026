@@ -3,7 +3,34 @@
  * All reads/writes go to the GitHub repo via REST API.
  */
 
+import { promises as fs } from "fs";
+import path from "path";
+
 const GITHUB_API = "https://api.github.com";
+
+/**
+ * Local development fallback: when GITHUB_TOKEN is not set and we're not in
+ * production, read and write files in this project folder instead of GitHub.
+ * Nothing is pushed to the repo while running `npm run dev` without a token.
+ */
+function useLocalFiles() {
+  return !process.env.GITHUB_TOKEN && process.env.NODE_ENV !== "production";
+}
+
+function localPath(filePath: string) {
+  const root = process.cwd();
+  const full = path.resolve(root, filePath);
+  if (!full.startsWith(root + path.sep)) {
+    throw new Error(`Refusing to access path outside project: ${filePath}`);
+  }
+  return full;
+}
+
+async function writeLocal(filePath: string, content: string | Buffer) {
+  const full = localPath(filePath);
+  await fs.mkdir(path.dirname(full), { recursive: true });
+  await fs.writeFile(full, content);
+}
 
 function getConfig() {
   const TOKEN = process.env.GITHUB_TOKEN;
@@ -34,6 +61,17 @@ export async function readGitHubFile<T>(
   filePath: string,
   defaultValue: T
 ): Promise<{ data: T; sha: string }> {
+  if (useLocalFiles()) {
+    try {
+      const text = await fs.readFile(localPath(filePath), "utf-8");
+      return { data: JSON.parse(text) as T, sha: "local" };
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code === "ENOENT") {
+        return { data: defaultValue, sha: "" };
+      }
+      throw err;
+    }
+  }
   const { REPO, BRANCH } = getConfig();
   const res = await ghFetch(
     `/repos/${REPO}/contents/${filePath}?ref=${BRANCH}`
@@ -59,6 +97,10 @@ export async function writeGitHubFile(
   sha: string,
   message?: string
 ): Promise<void> {
+  if (useLocalFiles()) {
+    await writeLocal(filePath, JSON.stringify(data, null, 2));
+    return;
+  }
   const { REPO, BRANCH } = getConfig();
   const content = Buffer.from(JSON.stringify(data, null, 2)).toString("base64");
 
@@ -85,6 +127,11 @@ export async function uploadFileToGitHub(
   filePath: string,
   buffer: Buffer
 ): Promise<string> {
+  if (useLocalFiles()) {
+    await writeLocal(filePath, buffer);
+    // Files under public/ are served from the site root by Next.js
+    return "/" + filePath.replace(/^public\//, "");
+  }
   const { REPO, BRANCH } = getConfig();
 
   // Check if file already exists (need SHA to overwrite)

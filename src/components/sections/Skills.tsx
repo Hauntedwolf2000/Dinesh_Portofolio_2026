@@ -3,6 +3,8 @@ import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { useInView } from 'react-intersection-observer'
 import type { Skill } from '@/types'
+import SectionHeading from '@/components/fx/SectionHeading'
+import { MagnetCloud } from '@/components/fx/SectionFx'
 
 interface Props { skills: Skill[] }
 
@@ -16,7 +18,7 @@ const CATEGORY_COLORS: Record<string, string> = {
 }
 
 export default function Skills({ skills }: Props) {
-  const [ref, inView] = useInView({ triggerOnce: true, threshold: 0.1 })
+  const [ref, inView] = useInView({ triggerOnce: false, threshold: 0.1 })
   const categories = [...Array.from(new Set(skills.map(s => s.category))), 'All']
   const [active, setActive] = useState('Frontend')
 
@@ -29,31 +31,24 @@ export default function Skills({ skills }: Props) {
       </div>
 
       <div className="container-max">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-          className="section-header"
-        >
-          <span className="section-label">Skills</span>
-          <h2 className="section-title">
-            My <span className="gradient-text">Tech Stack</span>
-          </h2>
-          <p className="section-subtitle">
-            Technologies I use to bring ideas to life
-          </p>
-        </motion.div>
+        <SectionHeading variant="scramble" label="Skills" title="My" accent="Tech Stack" subtitle="Technologies I use to bring ideas to life" index="02" />
+
+        {/* Every skill floats in its own orbit; the cursor is a magnet */}
+        {skills.length > 0 && (
+          <div className="mb-14">
+            <MagnetCloud items={skills.map(s => s.name)} />
+          </div>
+        )}
 
         {/* Category filter */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, delay: 0.1 }}
-          className="flex flex-wrap justify-center gap-3 mb-12"
-        >
-          {categories.map(cat => (
-            <button
+        <div className="flex flex-wrap justify-center gap-2 sm:gap-3 mb-12">
+          {/* Buttons start stacked in the middle and fan out to their places */}
+          {categories.map((cat, ci) => (
+            <motion.button
               key={cat}
+              initial={{ opacity: 0, x: ((categories.length - 1) / 2 - ci) * 70, scale: 0.8 }}
+              animate={inView ? { opacity: 1, x: 0, scale: 1 } : { opacity: 0, x: ((categories.length - 1) / 2 - ci) * 70, scale: 0.8 }}
+              transition={{ duration: 1, ease: [0.16, 1, 0.3, 1], delay: 0.2 + Math.abs((categories.length - 1) / 2 - ci) * 0.06 }}
               onClick={() => setActive(cat)}
               className={`px-5 py-2 rounded-full text-sm font-medium transition-all duration-300 ${
                 active === cat
@@ -62,9 +57,9 @@ export default function Skills({ skills }: Props) {
               }`}
             >
               {cat}
-            </button>
+            </motion.button>
           ))}
-        </motion.div>
+        </div>
 
         {/* Skills grid */}
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -73,10 +68,12 @@ export default function Skills({ skills }: Props) {
             return (
               <motion.div
                 key={skill.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={inView ? { opacity: 1, y: 0 } : {}}
-                transition={{ duration: 0.5, delay: i * 0.05 }}
+                initial={{ opacity: 0, rotate: -14, y: 90, x: -30 }}
+                whileInView={{ opacity: 1, rotate: 0, y: 0, x: 0 }}
+                viewport={{ once: false, margin: "0px 0px -8% 0px" }}
+                transition={{ type: "spring", stiffness: 140, damping: 16, delay: (i % 3) * 0.1 }}
                 whileHover={{ y: -6, scale: 1.02 }}
+                style={{ transformOrigin: "0% 100%" }}
                 className="card group"
               >
                 <div className="flex items-center justify-between mb-3">
@@ -89,17 +86,29 @@ export default function Skills({ skills }: Props) {
                       <div className="text-xs text-gray-500 dark:text-gray-400">{skill.category}</div>
                     </div>
                   </div>
-                  <span className="font-display font-bold text-lg gradient-text">{skill.level}%</span>
+                  
                 </div>
 
-                {/* Skill bar */}
+                {/* Skill bar: the percentage tag rides the end of the fill */}
+                <div className="relative pt-7">
+                  <motion.span
+                    className="absolute top-0 -translate-x-1/2 rounded-md bg-[var(--accent)] px-1.5 py-0.5 text-[11px] font-bold text-white tabular-nums"
+                    initial={{ left: "0%", opacity: 0 }}
+                    whileInView={{ left: `${skill.level}%`, opacity: 1 }}
+                    viewport={{ once: false }}
+                    transition={{ duration: 1.4, delay: (i % 3) * 0.1 + 0.4, ease: [0.16, 1, 0.3, 1] }}
+                  >
+                    {skill.level}%
+                  </motion.span>
                 <div className="skill-bar">
                   <motion.div
                     className="skill-fill"
                     initial={{ width: 0 }}
-                    animate={inView ? { width: `${skill.level}%` } : { width: 0 }}
-                    transition={{ duration: 1.2, delay: i * 0.05 + 0.3, ease: 'easeOut' }}
+                    whileInView={{ width: `${skill.level}%` }}
+                    viewport={{ once: false }}
+                    transition={{ duration: 1.4, delay: (i % 3) * 0.1 + 0.4, ease: [0.16, 1, 0.3, 1] }}
                   />
+                </div>
                 </div>
 
                 {/* Level label */}

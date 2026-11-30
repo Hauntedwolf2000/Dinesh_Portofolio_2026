@@ -1,6 +1,8 @@
 "use client";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { RaiseStage } from "@/components/fx/BlockFx";
+import SectionHeading from "@/components/fx/SectionHeading";
 import { useInView } from "react-intersection-observer";
 import {
   FiTrendingUp,
@@ -44,7 +46,7 @@ const GRADIENTS = [
 const AUTO_DELAY = 3800;
 
 export default function Achievements({ achievements }: Props) {
-  const [headerRef, inView] = useInView({ triggerOnce: true, threshold: 0.1 });
+  const [headerRef, inView] = useInView({ triggerOnce: false, threshold: 0.1 });
   const [modal, setModal] = useState<Achievement | null>(null);
   const [current, setCurrent] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -103,23 +105,10 @@ export default function Achievements({ achievements }: Props) {
 
       <div className="container-max">
         {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          className="text-center mb-12 px-4"
-        >
-          <span className="text-violet-500 font-bold tracking-widest uppercase text-xs">
-            Achievements
-          </span>
-          <h2 className="text-3xl md:text-5xl font-bold mt-2 text-black dark:text-white">
-            Proud{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-pink-500">
-              Milestones
-            </span>
-          </h2>
-        </motion.div>
+        <SectionHeading variant="blur" label="Achievements" title="Proud" accent="Milestones" index="06" />
 
         {/* ── Stage ── */}
+        <RaiseStage>
         <div
           className="relative flex items-center justify-center mx-auto w-full touch-pan-y"
           style={{ height: STAGE_H, perspective: "1000px" }}
@@ -151,7 +140,7 @@ export default function Achievements({ achievements }: Props) {
                 style={{ cursor: isActive ? "default" : "pointer" }}
               >
                 <div
-                  className="w-full h-full rounded-2xl flex flex-col relative overflow-hidden"
+                  className="keep-dark w-full h-full rounded-2xl flex flex-col relative overflow-hidden"
                   style={{
                     background:
                       "linear-gradient(145deg, rgba(30,20,50,0.95), rgba(20,10,40,0.95))",
@@ -235,19 +224,20 @@ export default function Achievements({ achievements }: Props) {
             <div className="hidden md:block">
               <button
                 onClick={() => go(current - 1)}
-                className="absolute left-[-60px] top-1/2 -translate-y-1/2 z-50 w-12 h-12 rounded-full flex items-center justify-center bg-white/5 border border-white/10 text-white hover:bg-violet-500/20 transition-all"
+                className="absolute left-0 lg:left-[-60px] top-1/2 -translate-y-1/2 z-50 w-12 h-12 rounded-full flex items-center justify-center bg-[var(--bg-card)] border border-[var(--border)] text-[var(--fg)] hover:bg-violet-500/20 transition-all"
               >
                 <FiChevronLeft size={24} />
               </button>
               <button
                 onClick={() => go(current + 1)}
-                className="absolute right-[-60px] top-1/2 -translate-y-1/2 z-50 w-12 h-12 rounded-full flex items-center justify-center bg-white/5 border border-white/10 text-white hover:bg-violet-500/20 transition-all"
+                className="absolute right-0 lg:right-[-60px] top-1/2 -translate-y-1/2 z-50 w-12 h-12 rounded-full flex items-center justify-center bg-[var(--bg-card)] border border-[var(--border)] text-[var(--fg)] hover:bg-violet-500/20 transition-all"
               >
                 <FiChevronRight size={24} />
               </button>
             </div>
           )}
         </div>
+        </RaiseStage>
 
         {/* Mobile-friendly Controls (Arrows + Dots) */}
         {total > 1 && (
@@ -255,7 +245,7 @@ export default function Achievements({ achievements }: Props) {
             <div className="flex items-center gap-8 md:hidden">
               <button
                 onClick={() => go(current - 1)}
-                className="w-12 h-12 rounded-full flex items-center justify-center bg-white/5 border border-white/10 text-white active:scale-90 transition-transform"
+                className="w-12 h-12 rounded-full flex items-center justify-center bg-[var(--bg-card)] border border-[var(--border)] text-[var(--fg)] active:scale-90 transition-transform"
               >
                 <FiChevronLeft size={24} />
               </button>
@@ -272,7 +262,7 @@ export default function Achievements({ achievements }: Props) {
 
               <button
                 onClick={() => go(current + 1)}
-                className="w-12 h-12 rounded-full flex items-center justify-center bg-white/5 border border-white/10 text-white active:scale-90 transition-transform"
+                className="w-12 h-12 rounded-full flex items-center justify-center bg-[var(--bg-card)] border border-[var(--border)] text-[var(--fg)] active:scale-90 transition-transform"
               >
                 <FiChevronRight size={24} />
               </button>

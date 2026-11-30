@@ -10,13 +10,14 @@ import {
 } from "react-icons/fi";
 import { ImageModal } from "@/components/ui/Modals";
 import type { Certification } from "@/types";
+import SectionHeading from '@/components/fx/SectionHeading'
 
 interface Props {
   certifications: Certification[];
 }
 
 export default function Certifications({ certifications }: Props) {
-  const [ref, inView] = useInView({ triggerOnce: true, threshold: 0.1 });
+  const [ref, inView] = useInView({ triggerOnce: false, threshold: 0.1 });
   const [active, setActive] = useState(0);
   const [modal, setModal] = useState<Certification | null>(null);
 
@@ -43,20 +44,7 @@ export default function Certifications({ certifications }: Props) {
 
       <div className="container-max">
         {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-          className="section-header"
-        >
-          <span className="section-label">Certifications</span>
-          <h2 className="section-title">
-            My <span className="gradient-text">Credentials</span>
-          </h2>
-          <p className="section-subtitle">
-            Professional certifications that validate my expertise
-          </p>
-        </motion.div>
+        <SectionHeading variant="flip" label="Certifications" title="My" accent="Credentials" subtitle="Professional certifications that validate my expertise" index="05" />
 
         {certifications.length === 0 ? (
           <p className="text-center text-gray-400 py-12">
@@ -64,20 +52,20 @@ export default function Certifications({ certifications }: Props) {
           </p>
         ) : (
           <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            animate={inView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.7, delay: 0.2 }}
             className="grid grid-cols-1 lg:grid-cols-2 gap-6"
           >
             {/* LEFT — horizontal tab list (stacked rows) */}
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-3 [perspective:1000px]">
+              {/* Rows are dealt in like cards: flip down from edge-on, one after another */}
               {certifications.map((c, i) => (
                 <motion.button
                   key={c.id}
                   onClick={() => handleTabClick(c, i)}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={inView ? { opacity: 1, x: 0 } : {}}
-                  transition={{ duration: 0.4, delay: 0.1 + i * 0.07 }}
+                  initial={{ opacity: 0, rotateX: -100, y: -30, z: -120 }}
+                  animate={inView ? { opacity: 1, rotateX: 0, y: 0, z: 0 } : { opacity: 0, rotateX: -100, y: -30, z: -120 }}
+                  whileHover={{ rotateY: 8, x: 6 }}
+                  transition={{ type: "spring", stiffness: 140, damping: 16, delay: 0.25 + i * 0.12 }}
+                  style={{ transformOrigin: "50% 0%" }}
                   className={`
                     relative group w-full text-left px-4 py-3.5 rounded-xl
                     border transition-all duration-250 flex items-center gap-4
@@ -158,7 +146,13 @@ export default function Certifications({ certifications }: Props) {
             </div>
 
             {/* RIGHT — certificate detail panel (desktop only) */}
-            <div className="hidden lg:block relative rounded-2xl border border-dark-border/40 bg-dark-card/30 backdrop-blur-sm overflow-hidden min-h-[420px]">
+            <motion.div
+              initial={{ clipPath: "polygon(100% 0, 100% 0, 100% 0, 100% 0)" }}
+              whileInView={{ clipPath: "polygon(-100% 0, 100% 0, 100% 200%, -100% 200%)" }}
+              viewport={{ once: false, margin: "0px 0px -10% 0px" }}
+              transition={{ duration: 1.3, ease: [0.76, 0, 0.24, 1], delay: 0.3 }}
+              className="hidden lg:block relative rounded-2xl border border-dark-border/40 bg-dark-card/30 backdrop-blur-sm overflow-hidden min-h-[420px]"
+            >
               <AnimatePresence mode="wait">
                 {cert && (
                   <motion.div
@@ -286,7 +280,7 @@ export default function Certifications({ certifications }: Props) {
                   </motion.div>
                 )}
               </AnimatePresence>
-            </div>
+            </motion.div>
           </motion.div>
         )}
       </div>

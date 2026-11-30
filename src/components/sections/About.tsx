@@ -3,6 +3,9 @@ import { motion } from "framer-motion";
 import { useInView } from "react-intersection-observer";
 import { FiMapPin, FiMail, FiCode, FiCoffee, FiZap } from "react-icons/fi";
 import type { PortfolioData } from "@/types";
+import SectionHeading from '@/components/fx/SectionHeading'
+import { DepthParallax } from '@/components/fx/SectionFx'
+import { Odometer, AssembleWords } from '@/components/fx/BlockFx'
 
 interface Props {
   about: PortfolioData["about"];
@@ -12,7 +15,7 @@ const name = process.env.NEXT_PUBLIC_OWNER_NAME || "Dinesh";
 const email = process.env.NEXT_PUBLIC_OWNER_EMAIL || "";
 
 export default function About({ about }: Props) {
-  const [ref, inView] = useInView({ triggerOnce: true, threshold: 0.1 });
+  const [ref] = useInView({ triggerOnce: false, threshold: 0.1 });
 
   const facts = [
     { icon: FiCode, label: "Lines of code written", value: "200,000+" },
@@ -33,34 +36,21 @@ export default function About({ about }: Props) {
       </div>
 
       <div className="container-max">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-          className="section-header"
-        >
-          <span className="section-label">About Me</span>
-          <h2 className="section-title">
-            Crafting Code with <span className="gradient-text">Passion</span>
-          </h2>
-        </motion.div>
+        <SectionHeading variant="wipe" label="About Me" title="Crafting Code with" accent="Passion" index="01" />
 
         <div className="grid lg:grid-cols-2 gap-16 items-center">
           {/* Avatar / Visual side */}
-          <motion.div
-            initial={{ opacity: 0, x: -40 }}
-            animate={inView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.7, delay: 0.1 }}
+          <div
             className="relative flex flex-col items-center justify-center h-full pb-16"
           >
             {/* Decorative rings */}
-            <div className="relative w-72 h-72 mx-auto lg:mx-0">
+            <DepthParallax className="relative w-56 h-56 sm:w-72 sm:h-72 mx-auto lg:mx-0">
               <div className="absolute inset-0 rounded-full bg-gradient-to-br from-violet-600 to-pink-500 animate-spin-slow opacity-30" />
               <div
                 className="absolute inset-3 rounded-full bg-gradient-to-tl from-cyan-500 to-violet-600 animate-spin-slow opacity-20"
                 style={{ animationDirection: "reverse" }}
               />
-              <div className="absolute inset-6 rounded-full overflow-hidden border-4 border-violet-500/40 flex items-center justify-center bg-gradient-to-br from-violet-600 to-pink-500">
+              <div data-depth="0.4" className="absolute inset-6 rounded-full overflow-hidden border-4 border-violet-500/40 flex items-center justify-center bg-gradient-to-br from-violet-600 to-pink-500">
                 {about.profileImage ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -75,61 +65,58 @@ export default function About({ about }: Props) {
                 )}
               </div>
               {/* Floating badges */}
-              <motion.div
-                animate={{ y: [0, -10, 0] }}
-                transition={{ duration: 3, repeat: Infinity }}
-                className="absolute -top-4 -right-4 glass px-4 py-2 rounded-xl border border-violet-400/30"
+              <div
+                data-depth="1.6"
+                className="absolute -top-4 -right-2 sm:-right-4 glass px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl border border-violet-400/30"
               >
-                <span className="text-sm font-semibold text-violet-400">
+                <span className="text-xs sm:text-sm font-semibold text-violet-400">
                   ⚡ Full Stack
                 </span>
-              </motion.div>
-              <motion.div
-                animate={{ y: [0, 10, 0] }}
-                transition={{ duration: 3.5, repeat: Infinity }}
-                className="absolute -bottom-4 -left-12 glass px-4 py-2 rounded-xl border border-pink-400/30"
+              </div>
+              <div
+                data-depth="1.2"
+                className="absolute -bottom-4 -left-4 sm:-left-12 glass px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl border border-pink-400/30"
               >
-                <span className="text-sm font-semibold text-pink-400">
+                <span className="text-xs sm:text-sm font-semibold text-pink-400">
                   🚀 1.5+ Years
                 </span>
-              </motion.div>
-              <motion.div
-                animate={{ y: [0, 10, 0] }}
-                transition={{ duration: 3.5, repeat: Infinity }}
-                className="absolute -bottom-0 -right-28 glass px-4 py-2 rounded-xl border border-pink-400/30"
+              </div>
+              <div
+                data-depth="2"
+                className="absolute bottom-10 -right-6 sm:-bottom-0 sm:-right-28 glass px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl border border-pink-400/30"
               >
-                <span className="text-sm font-semibold text-pink-400">
+                <span className="text-xs sm:text-sm font-semibold text-pink-400">
                   ⚒️ Scorm Developer
                 </span>
-              </motion.div>
-            </div>
+              </div>
+            </DepthParallax>
 
             {/* Fun facts */}
-            <div className="mt-8 grid grid-cols-3 gap-3 pt-12">
-              {facts.map(({ icon: Icon, label, value }) => (
-                <div key={label} className="card text-center p-4">
+            <div className="mt-8 grid w-full grid-cols-3 gap-2 sm:gap-3 pt-12">
+              {facts.map(({ icon: Icon, label, value }, fi) => (
+                <motion.div
+                  key={label}
+                  initial={{ opacity: 0, scale: 0, rotate: fi % 2 ? 25 : -25 }}
+                  whileInView={{ opacity: 1, scale: 1, rotate: 0 }}
+                  viewport={{ once: false }}
+                  transition={{ type: "spring", stiffness: 220, damping: 13, delay: 0.3 + fi * 0.15 }}
+                  className="card text-center !p-3 sm:!p-4"
+                >
                   <Icon className="mx-auto mb-2 text-violet-500" size={20} />
-                  <div className="font-display font-bold text-lg gradient-text">
-                    {value}
+                  <div className="font-display font-bold text-base sm:text-lg gradient-text">
+                    <Odometer value={value} />
                   </div>
                   <div className="text-xs text-gray-500 dark:text-gray-400 mt-1 leading-tight">
                     {label}
                   </div>
-                </div>
+                </motion.div>
               ))}
             </div>
-          </motion.div>
+          </div>
 
           {/* Text side */}
-          <motion.div
-            initial={{ opacity: 0, x: 40 }}
-            animate={inView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.7, delay: 0.2 }}
-            className="space-y-6"
-          >
-            <p className="text-lg text-gray-600 dark:text-gray-300 leading-relaxed">
-              {about.bio}
-            </p>
+          <div className="space-y-6">
+            <AssembleWords text={about.bio} className="text-base sm:text-lg text-gray-600 dark:text-gray-300 leading-relaxed" />
 
             <div className="flex flex-wrap gap-4">
               {about.location && (
@@ -175,12 +162,24 @@ export default function About({ about }: Props) {
                   title: "AI Integration",
                   desc: "Building AI-powered features with OpenAI, Ollama, and custom models",
                 },
-              ].map((item) => (
+              ].map((item, wi) => (
                 <motion.div
                   key={item.title}
-                  whileHover={{ x: 4 }}
-                  className="flex gap-4 p-3 rounded-xl hover:bg-violet-500/10 transition-all duration-200"
+                  initial={{ opacity: 0, x: 120, skewX: -12 }}
+                  whileInView={{ opacity: 1, x: 0, skewX: 0 }}
+                  viewport={{ once: false, margin: "0px 0px -10% 0px" }}
+                  transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1], delay: wi * 0.1 }}
+                  whileHover={{ x: 6 }}
+                  className="relative flex gap-4 p-3 pl-5 rounded-xl hover:bg-[var(--accent-soft)] transition-colors duration-200"
                 >
+                  <motion.span
+                    aria-hidden
+                    className="absolute left-0 top-3 bottom-3 w-[3px] rounded-full bg-[var(--accent)]"
+                    initial={{ scaleY: 0 }}
+                    whileInView={{ scaleY: 1 }}
+                    viewport={{ once: false }}
+                    transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1], delay: 0.4 + wi * 0.1 }}
+                  />
                   <span className="text-2xl">{item.emoji}</span>
                   <div>
                     <div className="font-semibold text-sm dark:text-white">
@@ -194,7 +193,7 @@ export default function About({ about }: Props) {
               ))}
             </div>
 
-            <div className="flex gap-4 pt-2">
+            <div className="flex flex-wrap gap-3 sm:gap-4 pt-2">
               <a href="#projects" className="btn-primary text-sm">
                 View Projects
               </a>
@@ -202,7 +201,7 @@ export default function About({ about }: Props) {
                 Contact Me
               </a>
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

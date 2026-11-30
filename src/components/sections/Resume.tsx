@@ -5,13 +5,14 @@ import { useInView } from "react-intersection-observer";
 import { FiDownload, FiFileText, FiEye } from "react-icons/fi";
 import { PDFModal } from "@/components/ui/Modals";
 import { trackEvent } from "@/components/ui/Analytics";
+import { ZoomReveal } from "@/components/fx/SectionFx";
 
 interface Props {
   resumeUrl: string;
 }
 
 export default function Resume({ resumeUrl }: Props) {
-  const [ref, inView] = useInView({ triggerOnce: true, threshold: 0.1 });
+  const [ref, inView] = useInView({ triggerOnce: false, threshold: 0.1 });
   const [pdfOpen, setPdfOpen] = useState(false);
 
   const url = resumeUrl || "/resume.pdf";
@@ -25,13 +26,11 @@ export default function Resume({ resumeUrl }: Props) {
       ref={ref}
     >
       <div className="container-max">
+        <ZoomReveal>
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-          className="relative rounded-3xl overflow-hidden p-px"
+          className="relative rounded-3xl overflow-hidden p-px animated-border"
           style={{
-            background: "linear-gradient(135deg, #7c3aed, #ec4899, #06b6d4)",
+            background: "transparent",
           }}
         >
           <div className="rounded-3xl dark:bg-dark-card bg-white px-8 md:px-16 py-16 text-center relative overflow-hidden">
@@ -99,6 +98,7 @@ export default function Resume({ resumeUrl }: Props) {
             </div>
           </div>
         </motion.div>
+        </ZoomReveal>
       </div>
 
       <PDFModal

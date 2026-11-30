@@ -12,6 +12,8 @@ import {
 } from "react-icons/fi";
 import { trackEvent } from "@/components/ui/Analytics";
 import toast from "react-hot-toast";
+import { RotatingBadge } from "@/components/fx/SectionFx";
+import SectionHeading from '@/components/fx/SectionHeading'
 
 const siteEmail = process.env.NEXT_PUBLIC_OWNER_EMAIL || "";
 const github = process.env.NEXT_PUBLIC_GITHUB_URL || "#";
@@ -23,7 +25,7 @@ interface Props {
 }
 
 export default function Contact({ whatsapp }: Props) {
-  const [ref, inView] = useInView({ triggerOnce: true, threshold: 0.1 });
+  const [ref, inView] = useInView({ triggerOnce: false, threshold: 0.15 });
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -72,9 +74,9 @@ export default function Contact({ whatsapp }: Props) {
   };
 
   const inputCls = `w-full px-4 py-3 rounded-xl text-sm
-    dark:bg-dark-muted bg-gray-100 border border-dark-border/40
-    dark:text-white text-gray-900 placeholder-gray-400
-    focus:outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20
+    bg-[var(--bg)] border border-[var(--border)]
+    text-[var(--fg)] placeholder:text-[var(--fg-muted)] placeholder:opacity-70
+    focus:outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent-soft)]
     transition-all duration-200`;
 
   return (
@@ -87,29 +89,16 @@ export default function Contact({ whatsapp }: Props) {
         <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-96 h-96 rounded-full bg-violet-600/15 blur-3xl" />
       </div>
 
-      <div className="container-max">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-          className="section-header"
-        >
-          <span className="section-label">Contact</span>
-          <h2 className="section-title">
-            Let&apos;s <span className="gradient-text">Work Together</span>
-          </h2>
-          <p className="section-subtitle">
-            Have a project in mind? Drop me a message and let&apos;s create
-            something amazing.
-          </p>
-        </motion.div>
+      <div className="container-max relative">
+        <RotatingBadge text="Available for work" className="absolute right-4 top-0 hidden md:block" />
+        <SectionHeading variant="wave" label="Contact" title="Let's" accent="Work Together" subtitle="Have a project in mind? Drop me a message and let's create something amazing." index="08" />
 
-        <div className="grid lg:grid-cols-5 gap-12 max-w-5xl mx-auto">
+        <div className="grid lg:grid-cols-5 gap-8 lg:gap-12 max-w-5xl mx-auto">
           {/* ── Info column ─────────────────────────────────── */}
           <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            animate={inView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.6, delay: 0.1 }}
+            initial={{ clipPath: "inset(0 0 100% 0 round 24px)", y: 40 }}
+            animate={inView ? { clipPath: "inset(0 0 0% 0 round 24px)", y: 0 } : { clipPath: "inset(0 0 100% 0 round 24px)", y: 40 }}
+            transition={{ duration: 1.3, ease: [0.76, 0, 0.24, 1], delay: 0.1 }}
             className="lg:col-span-2 space-y-4"
           >
             <div>
@@ -202,14 +191,14 @@ export default function Contact({ whatsapp }: Props) {
 
           {/* ── Form ────────────────────────────────────────── */}
           <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            animate={inView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="lg:col-span-3 card space-y-4"
+            initial={{ scaleX: 0, scaleY: 0.01, opacity: 0 }}
+            animate={inView ? { scaleX: [0, 1, 1], scaleY: [0.01, 0.01, 1], opacity: 1 } : { scaleX: 0, scaleY: 0.01, opacity: 0 }}
+            transition={{ duration: 1.2, times: [0, 0.45, 1], ease: [0.76, 0, 0.24, 1], delay: 0.2 }}
+            className={`lg:col-span-3 card space-y-4 field-stagger ${inView ? "is-in" : ""}`}
           >
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
-                <label className="text-xs font-medium text-gray-400 mb-1.5 block">
+                <label className="text-xs font-medium text-[var(--fg-muted)] mb-1.5 block">
                   Your Name *
                 </label>
                 <input
@@ -222,7 +211,7 @@ export default function Contact({ whatsapp }: Props) {
                 />
               </div>
               <div>
-                <label className="text-xs font-medium text-gray-400 mb-1.5 block">
+                <label className="text-xs font-medium text-[var(--fg-muted)] mb-1.5 block">
                   Your Email *
                 </label>
                 <input
@@ -238,7 +227,7 @@ export default function Contact({ whatsapp }: Props) {
             </div>
 
             <div>
-              <label className="text-xs font-medium text-gray-400 mb-1.5 block">
+              <label className="text-xs font-medium text-[var(--fg-muted)] mb-1.5 block">
                 Subject
               </label>
               <input
@@ -252,7 +241,7 @@ export default function Contact({ whatsapp }: Props) {
             </div>
 
             <div>
-              <label className="text-xs font-medium text-gray-400 mb-1.5 block">
+              <label className="text-xs font-medium text-[var(--fg-muted)] mb-1.5 block">
                 Message *
               </label>
               <textarea

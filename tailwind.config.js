@@ -9,9 +9,9 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        display: ['var(--font-syne)', 'sans-serif'],
-        body: ['var(--font-dm-sans)', 'sans-serif'],
-        mono: ['var(--font-jetbrains)', 'monospace'],
+        display: ['var(--font-display)', 'system-ui', 'sans-serif'],
+        body: ['var(--font-body)', 'system-ui', 'sans-serif'],
+        mono: ['var(--font-mono)', 'monospace'],
       },
       colors: {
         brand: {
@@ -34,11 +34,11 @@ module.exports = {
           amber:   '#f59e0b',
         },
         dark: {
-          bg:      '#050508',
-          surface: '#0d0d14',
-          card:    '#12121e',
-          border:  '#1e1e30',
-          muted:   '#2a2a40',
+          bg:      '#0b0b0f',
+          surface: '#111116',
+          card:    '#16161c',
+          border:  '#24242c',
+          muted:   '#32323c',
         }
       },
       backgroundImage: {

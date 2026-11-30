@@ -10,6 +10,9 @@ import {
   FiExternalLink,
 } from "react-icons/fi";
 import type { Testimonial } from "@/types";
+import { FloatingQuote } from "@/components/fx/SectionFx";
+import { CircleReveal } from "@/components/fx/BlockFx";
+import SectionHeading from '@/components/fx/SectionHeading'
 
 interface Props {
   testimonials: Testimonial[];
@@ -44,7 +47,7 @@ function Avatar({ t, size = "lg" }: { t: Testimonial; size?: "sm" | "lg" }) {
 }
 
 export default function Testimonials({ testimonials }: Props) {
-  const [ref, inView] = useInView({ triggerOnce: true, threshold: 0.1 });
+  const [ref, inView] = useInView({ triggerOnce: false, threshold: 0.1 });
   const [idx, setIdx] = useState(0);
 
   if (testimonials.length === 0) return null;
@@ -67,24 +70,13 @@ export default function Testimonials({ testimonials }: Props) {
         />
       </div>
 
+      <FloatingQuote />
+
       <div className="container-max">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-          className="section-header"
-        >
-          <span className="section-label">Testimonials</span>
-          <h2 className="section-title">
-            What People <span className="gradient-text">Say</span>
-          </h2>
-          <p className="section-subtitle">
-            Kind words from colleagues and clients
-          </p>
-        </motion.div>
+        <SectionHeading variant="slide" label="Testimonials" title="What People" accent="Say" subtitle="Kind words from colleagues and clients" index="07" />
 
         <div className="max-w-4xl mx-auto">
-          <div className="relative">
+          <CircleReveal className="relative">
             <AnimatePresence mode="wait">
               <motion.div
                 key={idx}
@@ -127,11 +119,16 @@ export default function Testimonials({ testimonials }: Props) {
                 {/* Stars */}
                 <div className="flex gap-1 mb-5 mt-2">
                   {Array.from({ length: t.rating }).map((_, i) => (
-                    <FiStar
+                    <motion.span
                       key={i}
-                      className="text-amber-400 fill-current"
-                      size={17}
-                    />
+                      className="inline-block"
+                      initial={{ opacity: 0.15, filter: "grayscale(1)" }}
+                      whileInView={{ opacity: 1, filter: "grayscale(0)" }}
+                      viewport={{ once: false }}
+                      transition={{ duration: 0.35, delay: 0.3 + i * 0.12 }}
+                    >
+                      <FiStar className="text-amber-400 fill-current" size={17} />
+                    </motion.span>
                   ))}
                 </div>
 
@@ -192,6 +189,8 @@ export default function Testimonials({ testimonials }: Props) {
                 )}
               </motion.div>
             </AnimatePresence>
+          </CircleReveal>
+          <div className="relative">
 
             {/* Prev / Next */}
             {testimonials.length > 1 && (

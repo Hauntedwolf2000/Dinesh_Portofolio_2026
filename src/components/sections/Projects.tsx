@@ -12,6 +12,8 @@ import {
 } from "react-icons/fi";
 import { trackEvent } from "@/components/ui/Analytics";
 import type { Project } from "@/types";
+import SectionHeading from '@/components/fx/SectionHeading'
+import { CurtainImage } from "@/components/fx/BlockFx";
 
 interface Props {
   projects: Project[];
@@ -75,7 +77,7 @@ function VideoModal({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-8"
+      className="keep-dark fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-8"
       onClick={onClose}
     >
       {/* Backdrop */}
@@ -177,7 +179,7 @@ function VideoModal({
 
 /* ─── Main component ───────────────────────────────────────── */
 export default function Projects({ projects }: Props) {
-  const [ref, inView] = useInView({ triggerOnce: true, threshold: 0.1 });
+  const [ref] = useInView({ triggerOnce: false, threshold: 0.1 });
   const categories = [
     "All",
     ...Array.from(new Set(projects.map((p) => p.category))),
@@ -205,31 +207,17 @@ export default function Projects({ projects }: Props) {
       </div>
 
       <div className="container-max">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-          className="section-header"
-        >
-          <span className="section-label">Portfolio</span>
-          <h2 className="section-title">
-            Featured <span className="gradient-text">Projects</span>
-          </h2>
-          <p className="section-subtitle">
-            A selection of projects that showcase my skills and creativity
-          </p>
-        </motion.div>
+        <SectionHeading variant="zoom" label="Portfolio" title="Featured" accent="Projects" subtitle="A selection of projects that showcase my skills and creativity" index="04" />
 
         {/* Category filters */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, delay: 0.1 }}
-          className="flex flex-wrap justify-center gap-3 mb-12"
-        >
-          {categories.map((cat) => (
-            <button
+        <div className="flex flex-wrap justify-center gap-2 sm:gap-3 mb-12">
+          {categories.map((cat, ci) => (
+            <motion.button
               key={cat}
+              initial={{ clipPath: "inset(0 50% 0 50% round 999px)" }}
+              whileInView={{ clipPath: "inset(0 0% 0 0% round 999px)" }}
+              viewport={{ once: false }}
+              transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1], delay: ci * 0.08 }}
               onClick={() => setActive(cat)}
               className={`px-5 py-2 rounded-full text-sm font-medium transition-all duration-300 ${
                 active === cat
@@ -238,9 +226,9 @@ export default function Projects({ projects }: Props) {
               }`}
             >
               {cat}
-            </button>
+            </motion.button>
           ))}
-        </motion.div>
+        </div>
 
         {/* Grid */}
         <AnimatePresence mode="popLayout">
@@ -259,12 +247,15 @@ export default function Projects({ projects }: Props) {
                 <motion.article
                   key={project.id}
                   layout
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
+                  initial={{ opacity: 0, y: 140, rotateX: 22, scale: 0.94 }}
+                  whileInView={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }}
+                  viewport={{ once: false, margin: "0px 0px -8% 0px" }}
                   exit={{ opacity: 0, scale: 0.9 }}
-                  transition={{ duration: 0.4, delay: i * 0.05 }}
-                  whileHover={{ y: -8 }}
+                  transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1], delay: (i % 3) * 0.12 }}
+                  style={{ transformOrigin: "50% 100%" }}
                   className={`card group relative overflow-hidden ${hasVideo ? "cursor-pointer" : ""}`}
+                  data-cursor-label={hasVideo ? "Play" : "View"}
+                  data-tilt
                   onClick={() => handleCardClick(project)}
                 >
                   {/* Featured badge */}
@@ -292,7 +283,7 @@ export default function Projects({ projects }: Props) {
                   )}
 
                   {/* Thumbnail / placeholder */}
-                  <div className="h-44 rounded-xl mb-4 overflow-hidden relative">
+                  <CurtainImage delay={(i % 3) * 0.12 + 0.2} className="h-44 sm:h-52 rounded-2xl mb-4">
                     {thumbToShow ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
@@ -366,7 +357,7 @@ export default function Projects({ projects }: Props) {
                         </div>
                       )}
                     </div>
-                  </div>
+                  </CurtainImage>
 
                   <span className="tech-tag text-xs mb-2 inline-block">
                     {project.category}

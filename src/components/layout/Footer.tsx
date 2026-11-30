@@ -1,9 +1,9 @@
-import { FiGithub, FiLinkedin, FiTwitter, FiMail, FiHeart } from 'react-icons/fi'
+import { FiGithub, FiLinkedin, FiMail, FiArrowUp } from 'react-icons/fi'
+import InteractiveWord from '@/components/fx/InteractiveWord'
 
 const name     = process.env.NEXT_PUBLIC_OWNER_NAME   || 'Dinesh'
 const github   = process.env.NEXT_PUBLIC_GITHUB_URL   || '#'
 const linkedin = process.env.NEXT_PUBLIC_LINKEDIN_URL || '#'
-const twitter  = process.env.NEXT_PUBLIC_TWITTER_URL  || '#'
 const email    = process.env.NEXT_PUBLIC_OWNER_EMAIL  || ''
 
 const socials = [
@@ -14,21 +14,17 @@ const socials = [
 
 export default function Footer() {
   return (
-    <footer className="relative border-t border-violet-500/10 dark:border-dark-border/40 py-12 px-4">
-      <div className="absolute inset-0 bg-gradient-to-t from-violet-600/5 to-transparent pointer-events-none" />
-
-      <div className="container-max relative">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-          {/* Brand */}
-          <div>
-            <span className="font-display font-bold text-xl gradient-text">&lt;{name} /&gt;</span>
-            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+    <footer className="relative overflow-hidden rounded-t-[32px] bg-[var(--bg-inverse)] text-[var(--fg-inverse)] px-5 pt-16 pb-6 sm:px-10">
+      <div className="mx-auto max-w-[1400px]">
+        <div className="flex flex-col gap-10 md:flex-row md:items-start md:justify-between">
+          <div className="max-w-sm">
+            <p className="text-xs uppercase tracking-[0.3em] opacity-50">( Say hello )</p>
+            <p className="mt-4 font-display text-3xl leading-tight tracking-[-0.03em] sm:text-4xl">
               Building learning experiences, one line at a time.
             </p>
           </div>
 
-          {/* Socials */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             {socials.map(({ href, icon: Icon, label }) => (
               <a
                 key={label}
@@ -36,35 +32,33 @@ export default function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={label}
-                className="p-3 rounded-xl glass hover:bg-violet-500/20 hover:shadow-glow-sm
-                  text-gray-500 dark:text-gray-400 hover:text-violet-500 dark:hover:text-violet-400
-                  transition-all duration-300 hover:-translate-y-1"
+                data-magnetic="0.45"
+                className="flex h-12 w-12 items-center justify-center rounded-full border transition-colors duration-300 hover:bg-[var(--accent)] hover:text-white hover:border-[var(--accent)]"
+                style={{ borderColor: 'color-mix(in srgb, currentColor 25%, transparent)' }}
               >
                 <Icon size={18} />
               </a>
             ))}
+            <a
+              href="#"
+              aria-label="Back to top"
+              data-magnetic="0.45"
+              className="ml-2 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--fg-inverse)] text-[var(--bg-inverse)] transition-colors duration-300 hover:bg-[var(--accent)] hover:text-white"
+            >
+              <FiArrowUp size={18} />
+            </a>
           </div>
-
-          {/* Copyright */}
-          <p className="text-sm text-gray-500 dark:text-gray-400 flex items-center gap-1">
-            Made with <FiHeart className="text-pink-500" size={14} /> by {name} · {new Date().getFullYear()}
-          </p>
         </div>
 
-        {/* Admin link — clearly visible in both themes */}
-        <div className="mt-8 text-center">
-          <a
-            href="/admin/login"
-            className="inline-block text-xs font-medium px-3 py-1 rounded-full
-              text-gray-400 dark:text-gray-500
-              bg-gray-100 dark:bg-dark-muted
-              border border-gray-200 dark:border-dark-border
-              hover:text-violet-600 dark:hover:text-violet-400
-              hover:border-violet-400/40
-              transition-all duration-200"
-          >
-            ⚙ Admin
-          </a>
+        <InteractiveWord
+          text={name.toUpperCase()}
+          className="mt-16 select-none whitespace-nowrap text-center font-display font-semibold leading-[0.8] tracking-[-0.06em] text-[26vw]"
+        />
+
+        <div className="mt-8 flex flex-col items-center justify-between gap-3 text-xs opacity-60 sm:flex-row">
+          <span>© {new Date().getFullYear()} {name}. All rights reserved.</span>
+          <span>E-Learning Fullstack Developer</span>
+          <a href="/admin/login" className="underline-offset-4 hover:underline hover:opacity-100">Admin</a>
         </div>
       </div>
     </footer>
